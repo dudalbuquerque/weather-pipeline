@@ -27,5 +27,27 @@ services:
       db:
         condition: service_healthy
 
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    command: standalone
+    user: "1000:0"  # confira o seu com: id -u
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      PGHOST: db
+      PGDATABASE: weather
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/project/src
+      - ./data:/opt/airflow/project/data
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
